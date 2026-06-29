@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mistral App Hôtel</title>
+  <link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="logo">🏨</div>
+        <div>
+          <h1>Mistral App Hôtel</h1>
+          <p>Gestion hôtelière</p>
+        </div>
+      </div>
+
+      <nav class="menu">
+        <button class="menu-item active" data-page="dashboard">📊 Tableau de bord</button>
+        <button class="menu-item" data-page="rooms">🛏️ Chambres</button>
+        <button class="menu-item" data-page="clients">👥 Clients</button>
+        <button class="menu-item" data-page="reservations">📅 Réservations</button>
+        <button class="menu-item" data-page="payments">💳 Paiements</button>
+        <button class="menu-item" data-page="staff">👔 Personnel</button>
+        <button class="menu-item" data-page="restaurant">🍽️ Restaurant / Bar</button>
+        <button class="menu-item" data-page="reports">📈 Rapports</button>
+        <button class="menu-item" data-page="settings">⚙️ Administration</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <p>Devise : <strong>FCFA</strong></p>
+        <button id="toggleTheme" class="secondary-btn">🌙 Mode sombre</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <h2 id="pageTitle">Tableau de bord</h2>
+          <p id="today"></p>
+        </div>
+        <div class="top-actions">
+          <input id="globalSearch" type="search" placeholder="Recherche rapide..." />
+          <button id="resetDemo" class="danger-btn">Réinitialiser</button>
+        </div>
+      </header>
+
+      <section id="dashboard" class="page active">
+        <div class="cards">
+          <div class="card"><span>Total chambres</span><strong id="statRooms">0</strong></div>
+          <div class="card"><span>Disponibles</span><strong id="statAvailable">0</strong></div>
+          <div class="card"><span>Occupées</span><strong id="statOccupied">0</strong></div>
+          <div class="card"><span>Réservations</span><strong id="statBookings">0</strong></div>
+          <div class="card"><span>Recettes totales</span><strong id="statRevenue">0 FCFA</strong></div>
+        </div>
+
+        <div class="grid-2">
+          <div class="panel">
+            <h3>Réservations récentes</h3>
+            <div id="recentBookings" class="list"></div>
+          </div>
+          <div class="panel">
+            <h3>Alertes importantes</h3>
+            <div id="alerts" class="list"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="rooms" class="page">
+        <div class="section-header">
+          <h3>Gestion des chambres</h3>
+          <button onclick="openModal('roomModal')" class="primary-btn">+ Ajouter une chambre</button>
+        </div>
+        <div id="roomsTable" class="table-wrapper"></div>
+      </section>
+
+      <section id="clients" class="page">
+        <div class="section-header">
+          <h3>Gestion des clients</h3>
+          <button onclick="openModal('clientModal')" class="primary-btn">+ Ajouter un client</button>
+        </div>
+        <div id="clientsTable" class="table-wrapper"></div>
+      </section>
+
+      <section id="reservations" class="page">
+        <div class="section-header">
+          <h3>Réservations</h3>
+          <button onclick="openModal('bookingModal')" class="primary-btn">+ Nouvelle réservation</button>
+        </div>
+        <div id="bookingsTable" class="table-wrapper"></div>
+      </section>
+
+      <section id="payments" class="page">
+        <div class="section-header">
+          <h3>Paiements et factures</h3>
+          <button onclick="exportCSV()" class="secondary-btn">Exporter CSV</button>
+        </div>
+        <div id="paymentsTable" class="table-wrapper"></div>
+      </section>
+
+      <section id="staff" class="page">
+        <div class="section-header">
+          <h3>Personnel</h3>
+          <button onclick="openModal('staffModal')" class="primary-btn">+ Ajouter un employé</button>
+        </div>
+        <div id="staffTable" class="table-wrapper"></div>
+      </section>
+
+      <section id="restaurant" class="page">
+        <div class="section-header">
+          <h3>Restaurant / Bar</h3>
+          <button onclick="openModal('productModal')" class="primary-btn">+ Ajouter un produit</button>
+        </div>
+        <div id="productsTable" class="table-wrapper"></div>
+      </section>
+
+      <section id="reports" class="page">
+        <div class="section-header">
+          <h3>Rapports financiers</h3>
+          <button onclick="window.print()" class="secondary-btn">Imprimer / PDF</button>
+        </div>
+        <div class="cards">
+          <div class="card"><span>Recettes chambres</span><strong id="reportRoomsRevenue">0 FCFA</strong></div>
+          <div class="card"><span>Restaurant / Bar</span><strong id="reportRestaurantRevenue">0 FCFA</strong></div>
+          <div class="card"><span>Total payé</span><strong id="reportPaid">0 FCFA</strong></div>
+          <div class="card"><span>Reste à payer</span><strong id="reportDue">0 FCFA</strong></div>
+        </div>
+        <div class="panel">
+          <h3>Détail des réservations</h3>
+          <div id="reportsTable" class="table-wrapper"></div>
+        </div>
+      </section>
+
+      <section id="settings" class="page">
+        <div class="panel">
+          <h3>Administration</h3>
+          <p>Cette première version fonctionne sans serveur. Les données sont enregistrées dans le navigateur avec LocalStorage.</p>
+          <div class="admin-grid">
+            <div>
+              <h4>Rôles prévus</h4>
+              <ul>
+                <li>Administrateur : accès complet</li>
+                <li>Réceptionniste : clients, chambres, réservations</li>
+                <li>Comptable : paiements et rapports</li>
+                <li>Gérant : consultation complète</li>
+              </ul>
+            </div>
+            <div>
+              <h4>Prochaine évolution</h4>
+              <ul>
+                <li>Connexion sécurisée</li>
+                <li>Base de données MySQL / Firebase</li>
+                <li>Factures PDF avancées</li>
+                <li>Synchronisation multi-utilisateurs</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Modal chambre -->
+  <dialog id="roomModal" class="modal">
+    <form method="dialog" id="roomForm" class="form">
+      <h3>Ajouter / Modifier une chambre</h3>
+      <input type="hidden" id="roomId">
+      <label>Numéro de chambre <input id="roomNumber" required></label>
+      <label>Type
+        <select id="roomType">
+          <option>Simple</option>
+          <option>Double</option>
+          <option>Suite</option>
+          <option>Familiale</option>
+        </select>
+      </label>
+      <label>Prix par nuit <input id="roomPrice" type="number" min="0" required></label>
+      <label>État
+        <select id="roomStatus">
+          <option>Disponible</option>
+          <option>Occupée</option>
+          <option>Réservée</option>
+          <option>Nettoyage</option>
+          <option>Maintenance</option>
+        </select>
+      </label>
+      <label>Description <textarea id="roomDescription"></textarea></label>
+      <div class="modal-actions">
+        <button type="button" onclick="closeModal('roomModal')" class="secondary-btn">Annuler</button>
+        <button class="primary-btn">Enregistrer</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Modal client -->
+  <dialog id="clientModal" class="modal">
+    <form method="dialog" id="clientForm" class="form">
+      <h3>Ajouter / Modifier un client</h3>
+      <input type="hidden" id="clientId">
+      <label>Nom et prénom <input id="clientName" required></label>
+      <label>Téléphone <input id="clientPhone" required></label>
+      <label>Email <input id="clientEmail" type="email"></label>
+      <label>Pièce d’identité <input id="clientIdCard"></label>
+      <label>Nationalité <input id="clientNationality" value="Ivoirienne"></label>
+      <label>Adresse <input id="clientAddress"></label>
+      <div class="modal-actions">
+        <button type="button" onclick="closeModal('clientModal')" class="secondary-btn">Annuler</button>
+        <button class="primary-btn">Enregistrer</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Modal réservation -->
+  <dialog id="bookingModal" class="modal">
+    <form method="dialog" id="bookingForm" class="form">
+      <h3>Nouvelle réservation</h3>
+      <input type="hidden" id="bookingId">
+      <label>Client <select id="bookingClient" required></select></label>
+      <label>Chambre <select id="bookingRoom" required></select></label>
+      <label>Date d’arrivée <input id="checkIn" type="date" required></label>
+      <label>Date de départ <input id="checkOut" type="date" required></label>
+      <label>Avance payée <input id="bookingPaid" type="number" min="0" value="0"></label>
+      <label>Mode de paiement
+        <select id="paymentMethod">
+          <option>Espèces</option>
+          <option>Mobile Money</option>
+          <option>Carte bancaire</option>
+          <option>Virement</option>
+        </select>
+      </label>
+      <label>Statut
+        <select id="bookingStatus">
+          <option>Confirmée</option>
+          <option>En attente</option>
+          <option>Annulée</option>
+          <option>Terminée</option>
+        </select>
+      </label>
+      <div class="summary-box" id="bookingSummary">Total : 0 FCFA</div>
+      <div class="modal-actions">
+        <button type="button" onclick="closeModal('bookingModal')" class="secondary-btn">Annuler</button>
+        <button class="primary-btn">Enregistrer</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Modal personnel -->
+  <dialog id="staffModal" class="modal">
+    <form method="dialog" id="staffForm" class="form">
+      <h3>Ajouter / Modifier un employé</h3>
+      <input type="hidden" id="staffId">
+      <label>Nom et prénom <input id="staffName" required></label>
+      <label>Poste
+        <select id="staffRole">
+          <option>Réceptionniste</option>
+          <option>Femme de chambre</option>
+          <option>Gérant</option>
+          <option>Comptable</option>
+          <option>Sécurité</option>
+        </select>
+      </label>
+      <label>Téléphone <input id="staffPhone"></label>
+      <label>Salaire mensuel <input id="staffSalary" type="number" min="0"></label>
+      <label>Statut
+        <select id="staffStatus">
+          <option>Actif</option>
+          <option>Inactif</option>
+        </select>
+      </label>
+      <div class="modal-actions">
+        <button type="button" onclick="closeModal('staffModal')" class="secondary-btn">Annuler</button>
+        <button class="primary-btn">Enregistrer</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Modal produit -->
+  <dialog id="productModal" class="modal">
+    <form method="dialog" id="productForm" class="form">
+      <h3>Ajouter / Modifier un produit</h3>
+      <input type="hidden" id="productId">
+      <label>Nom du produit <input id="productName" required></label>
+      <label>Catégorie
+        <select id="productCategory">
+          <option>Restaurant</option>
+          <option>Bar</option>
+          <option>Service</option>
+        </select>
+      </label>
+      <label>Prix <input id="productPrice" type="number" min="0" required></label>
+      <label>Quantité disponible <input id="productQty" type="number" min="0" value="1"></label>
+      <div class="modal-actions">
+        <button type="button" onclick="closeModal('productModal')" class="secondary-btn">Annuler</button>
+        <button class="primary-btn">Enregistrer</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="assets/js/app.js"></script>
+</body>
+</html>
